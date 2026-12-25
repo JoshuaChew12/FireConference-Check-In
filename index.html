@@ -5,224 +5,359 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#F4511E">
-  <title>FC Event Check-in</title>
+  <title>Fire Conference Check-in</title>
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-<!-- LOGIN PAGE -->
-<section id="loginPage" class="page">
-  <div class="login-container">
+<!-- ================= LOGIN ================= -->
+
+<section id="loginPage" class="login-page">
+
+  <div class="login-card">
 
     <div class="login-logo">🔥</div>
-    <h1>FC Event Check-in</h1>
-    <p>Event Attendance System</p>
+
+    <h1>FIRE CONFERENCE</h1>
+    <p>EVENT CHECK-IN SYSTEM</p>
 
     <form id="loginForm">
-      <input
-        type="text"
-        id="username"
-        placeholder="Username"
-        autocomplete="username"
-        required
-      >
 
-      <input
-        type="password"
-        id="password"
-        placeholder="Password"
-        autocomplete="current-password"
-        required
-      >
+      <div class="form-group">
+        <label>Username</label>
+        <input
+          type="text"
+          id="username"
+          placeholder="Enter username"
+          autocomplete="username"
+          required
+        >
+      </div>
 
-      <button type="submit" id="loginBtn">
+      <div class="form-group">
+        <label>Password</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="Enter password"
+          autocomplete="current-password"
+          required
+        >
+      </div>
+
+      <button type="submit" id="loginBtn" class="primary-btn">
         LOGIN
       </button>
+
+      <div id="loginMessage" class="message"></div>
+
     </form>
 
-    <div id="loginMessage"></div>
-
   </div>
+
 </section>
 
 
-<!-- MAIN APP -->
-<section id="appPage" class="page" hidden>
+<!-- ================= MAIN APP ================= -->
+
+<section id="appPage" hidden>
 
   <!-- HEADER -->
+
   <header class="app-header">
-    <div>
-      <h2>FC Check-in</h2>
-      <span id="userInfo">Welcome</span>
+
+    <div class="header-brand">
+      <div class="header-logo">🔥</div>
+      <div>
+        <h2>FIRE CONFERENCE</h2>
+        <small>EVENT CHECK-IN</small>
+      </div>
     </div>
 
-    <button id="logoutBtn" type="button">
-      Logout
-    </button>
+    <div class="header-user">
+      <span id="userInfo"></span>
+      <button id="logoutBtn" type="button">Logout</button>
+    </div>
+
   </header>
 
 
   <!-- PAGE CONTENT -->
+
   <main id="pageContent">
 
-    <!-- DASHBOARD -->
+
+    <!-- ================= HOME / DASHBOARD ================= -->
+
     <section id="homePage" class="content-page">
-      <h2>Dashboard</h2>
+
+      <div class="page-heading">
+        <h1>Dashboard</h1>
+        <p>Event Attendance Overview</p>
+      </div>
 
       <div class="dashboard-grid">
 
         <div class="dashboard-card">
-          <span>Total Members</span>
-          <strong id="totalMembers">0</strong>
+          <div class="dashboard-icon">👥</div>
+          <div class="dashboard-label">Total Members</div>
+          <div id="totalMembers" class="dashboard-number">0</div>
         </div>
 
         <div class="dashboard-card">
-          <span>Total Checked-in</span>
-          <strong id="totalCheckedIn">0</strong>
+          <div class="dashboard-icon">✅</div>
+          <div class="dashboard-label">Total Checked-in</div>
+          <div id="totalCheckedIn" class="dashboard-number">0</div>
         </div>
 
         <div class="dashboard-card">
-          <span>Not Checked-in</span>
-          <strong id="totalNotCheckedIn">0</strong>
+          <div class="dashboard-icon">⏳</div>
+          <div class="dashboard-label">Not Checked-in</div>
+          <div id="totalNotCheckedIn" class="dashboard-number">0</div>
         </div>
 
         <div class="dashboard-card">
-          <span>Check-in Percentage</span>
-          <strong id="checkinPercentage">0%</strong>
+          <div class="dashboard-icon">📊</div>
+          <div class="dashboard-label">Check-in Percentage</div>
+          <div id="checkinPercentage" class="dashboard-number">0%</div>
         </div>
 
       </div>
+
     </section>
 
 
-    <!-- MANUAL CHECK-IN -->
+    <!-- ================= MANUAL CHECK-IN ================= -->
+
     <section id="manualPage" class="content-page" hidden>
-      <h2>Manual Check-in</h2>
 
-      <input
-        type="text"
-        id="manualMemberId"
-        placeholder="Enter Member ID"
-        autocomplete="off"
-      >
+      <div class="page-heading">
+        <h1>Manual Check-in</h1>
+        <p>Enter participant Member ID</p>
+      </div>
 
-      <button id="manualCheckinBtn" type="button">
-        CHECK IN
-      </button>
+      <div class="content-card">
 
-      <div id="manualResult"></div>
-    </section>
+        <label for="manualMemberId">Member ID</label>
 
+        <input
+          type="text"
+          id="manualMemberId"
+          placeholder="Example: FC0001"
+          autocomplete="off"
+          autocapitalize="characters"
+        >
 
-    <!-- QR SCAN -->
-    <section id="scanPage" class="content-page" hidden>
-      <h2>QR Check-in</h2>
-
-      <div id="qrReader"></div>
-
-      <button id="startScanBtn" type="button">
-        START SCAN
-      </button>
-
-      <div id="scanResult"></div>
-    </section>
-
-
-    <!-- SEARCH MEMBER -->
-    <section id="searchPage" class="content-page" hidden>
-      <h2>Search Member</h2>
-
-      <input
-        type="search"
-        id="searchKeyword"
-        placeholder="Search Member ID, Name, Email or Phone"
-      >
-
-      <button id="searchBtn" type="button">
-        SEARCH
-      </button>
-
-      <div id="searchResults"></div>
-    </section>
-
-
-    <!-- REGISTER -->
-    <section id="registerPage" class="content-page" hidden>
-      <h2>Register Member</h2>
-
-      <form id="registerForm">
-
-        <input id="regChineseName"
-          placeholder="Chinese Name" required>
-
-        <input id="regEnglishName"
-          placeholder="English Name" required>
-
-        <input id="regEmail"
-          type="email" placeholder="Email" required>
-
-        <input id="regPhone"
-          type="tel" placeholder="Phone" required>
-
-        <input id="regChurch"
-          placeholder="Church" required>
-
-        <select id="regType" required>
-          <option value="">Select Type</option>
-          <option value="牧师">牧师</option>
-          <option value="师母">师母</option>
-          <option value="师丈">师丈</option>
-          <option value="传道">传道</option>
-          <option value="个人">个人</option>
-          <option value="团体">团体</option>
-          <option value="学生">学生</option>
-          <option value="小孩">小孩</option>
-        </select>
-
-        <button type="submit">
-          REGISTER
+        <button
+          type="button"
+          id="manualCheckinBtn"
+          class="primary-btn"
+        >
+          CHECK IN
         </button>
 
-      </form>
+      </div>
 
-      <div id="registerResult"></div>
+    </section>
+
+
+    <!-- ================= QR SCAN ================= -->
+
+    <section id="scanPage" class="content-page" hidden>
+
+      <div class="page-heading">
+        <h1>QR Check-in</h1>
+        <p>Scan participant QR Code</p>
+      </div>
+
+      <div class="content-card scan-card">
+
+        <div id="qrReader"></div>
+
+        <button
+          type="button"
+          id="startScanBtn"
+          class="primary-btn"
+        >
+          START SCANNING
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- ================= SEARCH ================= -->
+
+    <section id="searchPage" class="content-page" hidden>
+
+      <div class="page-heading">
+        <h1>Search Member</h1>
+        <p>Find registered participants</p>
+      </div>
+
+      <div class="content-card">
+
+        <div class="search-row">
+
+          <input
+            type="search"
+            id="searchKeyword"
+            placeholder="Search Member ID or Name"
+          >
+
+          <button
+            type="button"
+            id="searchBtn"
+            class="primary-btn"
+          >
+            SEARCH
+          </button>
+
+        </div>
+
+        <div id="searchResults"></div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ================= REGISTER ================= -->
+
+    <section id="registerPage" class="content-page" hidden>
+
+      <div class="page-heading">
+        <h1>Register Member</h1>
+        <p>Add a new Fire Conference participant</p>
+      </div>
+
+      <div class="content-card">
+
+        <form id="registerForm">
+
+          <div class="form-group">
+            <label for="regChineseName">Chinese Name</label>
+            <input
+              type="text"
+              id="regChineseName"
+              placeholder="Chinese Name"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="regEnglishName">English Name</label>
+            <input
+              type="text"
+              id="regEnglishName"
+              placeholder="English Name"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="regEmail">Email</label>
+            <input
+              type="email"
+              id="regEmail"
+              placeholder="Email Address"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="regPhone">Phone / WhatsApp</label>
+            <input
+              type="tel"
+              id="regPhone"
+              placeholder="Phone Number"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="regChurch">Church</label>
+            <input
+              type="text"
+              id="regChurch"
+              placeholder="Church Name"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="regType">Type</label>
+            <select id="regType" required>
+              <option value="">Select Type</option>
+              <option value="牧师">牧师</option>
+              <option value="师母">师母</option>
+              <option value="师丈">师丈</option>
+              <option value="传道">传道</option>
+              <option value="个人">个人</option>
+              <option value="团体">团体</option>
+              <option value="学生">学生</option>
+              <option value="小孩">小孩</option>
+            </select>
+          </div>
+
+          <button
+            type="submit"
+            id="registerBtn"
+            class="primary-btn"
+          >
+            REGISTER
+          </button>
+
+          <div id="registerResult" hidden></div>
+
+        </form>
+
+      </div>
+
     </section>
 
   </main>
 
 
-  <!-- BOTTOM NAVIGATION -->
+  <!-- ================= BOTTOM NAVIGATION ================= -->
+
   <nav id="bottomNav">
 
-    <button data-page="home">
-      🏠
+    <button type="button" data-page="home">
+      <span class="nav-icon">🏠</span>
       <span>Home</span>
     </button>
 
-    <button data-page="manual">
-      ⌨️
+    <button type="button" data-page="manual">
+      <span class="nav-icon">⌨️</span>
       <span>Manual</span>
     </button>
 
-    <button id="scanNav"
+    <button
+      type="button"
+      id="scanNav"
       data-page="scan"
-      class="scan-nav">
-
+      class="scan-nav"
+    >
       <div class="scan-circle">
         <div class="scan-icon">📷</div>
         <div class="scan-text">SCAN</div>
       </div>
-
     </button>
 
-    <button data-page="search">
-      🔍
+    <button type="button" data-page="search">
+      <span class="nav-icon">🔍</span>
       <span>Search</span>
     </button>
 
-    <button data-page="register" id="registerNav">
-      📝
+    <button
+      type="button"
+      id="registerNav"
+      data-page="register"
+    >
+      <span class="nav-icon">📝</span>
       <span>Register</span>
     </button>
 
@@ -231,6 +366,76 @@
 </section>
 
 
+<!-- ================= CHECK-IN RESULT OVERLAY ================= -->
+
+<div
+  id="checkinOverlay"
+  class="checkin-overlay"
+  hidden
+  onclick="closeCheckinResult()"
+>
+
+  <div class="checkin-result-box">
+
+    <div
+      class="checkin-result-content"
+      onclick="event.stopPropagation()"
+    >
+
+      <div id="checkinIcon" class="checkin-icon">
+        ⏳
+      </div>
+
+      <h2 id="checkinTitle">Checking...</h2>
+
+      <p id="checkinMessage">
+        Checking participant...
+      </p>
+
+      <div id="checkinDetails" class="checkin-details" hidden>
+
+        <div>
+          <span>Member ID</span>
+          <strong id="resultMemberID"></strong>
+        </div>
+
+        <div>
+          <span>Chinese Name</span>
+          <strong id="resultChineseName"></strong>
+        </div>
+
+        <div>
+          <span>English Name</span>
+          <strong id="resultEnglishName"></strong>
+        </div>
+
+        <div>
+          <span>Church</span>
+          <strong id="resultChurch"></strong>
+        </div>
+
+        <div>
+          <span>Type</span>
+          <strong id="resultType"></strong>
+        </div>
+
+        <div>
+          <span>Check-in Time</span>
+          <strong id="resultTime"></strong>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- ================= SCRIPTS ================= -->
+
+<script src="https://unpkg.com/html5-qrcode"></script>
 <script src="app.js"></script>
 
 </body>
