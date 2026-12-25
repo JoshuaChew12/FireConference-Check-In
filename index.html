@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F4511E">
+  <title>FC Event Check-in</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+<section id="loginPage" class="page">
+  <div class="login-container">
+
+    <div class="login-logo">🔥</div>
+    <h1>FC Event Check-in</h1>
+    <p>Event Attendance System</p>
+
+    <form id="loginForm">
+      <input
+        type="text"
+        id="username"
+        placeholder="Username"
+        autocomplete="username"
+        required
+      >
+
+      <input
+        type="password"
+        id="password"
+        placeholder="Password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit" id="loginBtn">
+        LOGIN
+      </button>
+    </form>
+
+    <div id="loginMessage"></div>
+
+  </div>
+</section>
+
+
+<!-- MAIN APP -->
+<section id="appPage" class="page" hidden>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div>
+      <h2>FC Check-in</h2>
+      <span id="userInfo">Welcome</span>
+    </div>
+
+    <button id="logoutBtn" type="button">
+      Logout
+    </button>
+  </header>
+
+
+  <!-- PAGE CONTENT -->
+  <main id="pageContent">
+
+    <!-- DASHBOARD -->
+    <section id="homePage" class="content-page">
+      <h2>Dashboard</h2>
+
+      <div class="dashboard-grid">
+
+        <div class="dashboard-card">
+          <span>Total Members</span>
+          <strong id="totalMembers">0</strong>
+        </div>
+
+        <div class="dashboard-card">
+          <span>Total Checked-in</span>
+          <strong id="totalCheckedIn">0</strong>
+        </div>
+
+        <div class="dashboard-card">
+          <span>Not Checked-in</span>
+          <strong id="totalNotCheckedIn">0</strong>
+        </div>
+
+        <div class="dashboard-card">
+          <span>Check-in Percentage</span>
+          <strong id="checkinPercentage">0%</strong>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- MANUAL CHECK-IN -->
+    <section id="manualPage" class="content-page" hidden>
+      <h2>Manual Check-in</h2>
+
+      <input
+        type="text"
+        id="manualMemberId"
+        placeholder="Enter Member ID"
+        autocomplete="off"
+      >
+
+      <button id="manualCheckinBtn" type="button">
+        CHECK IN
+      </button>
+
+      <div id="manualResult"></div>
+    </section>
+
+
+    <!-- QR SCAN -->
+    <section id="scanPage" class="content-page" hidden>
+      <h2>QR Check-in</h2>
+
+      <div id="qrReader"></div>
+
+      <button id="startScanBtn" type="button">
+        START SCAN
+      </button>
+
+      <div id="scanResult"></div>
+    </section>
+
+
+    <!-- SEARCH MEMBER -->
+    <section id="searchPage" class="content-page" hidden>
+      <h2>Search Member</h2>
+
+      <input
+        type="search"
+        id="searchKeyword"
+        placeholder="Search Member ID, Name, Email or Phone"
+      >
+
+      <button id="searchBtn" type="button">
+        SEARCH
+      </button>
+
+      <div id="searchResults"></div>
+    </section>
+
+
+    <!-- REGISTER -->
+    <section id="registerPage" class="content-page" hidden>
+      <h2>Register Member</h2>
+
+      <form id="registerForm">
+
+        <input id="regChineseName"
+          placeholder="Chinese Name" required>
+
+        <input id="regEnglishName"
+          placeholder="English Name" required>
+
+        <input id="regEmail"
+          type="email" placeholder="Email" required>
+
+        <input id="regPhone"
+          type="tel" placeholder="Phone" required>
+
+        <input id="regChurch"
+          placeholder="Church" required>
+
+        <select id="regType" required>
+          <option value="">Select Type</option>
+          <option value="牧师">牧师</option>
+          <option value="师母">师母</option>
+          <option value="师丈">师丈</option>
+          <option value="传道">传道</option>
+          <option value="个人">个人</option>
+          <option value="团体">团体</option>
+          <option value="学生">学生</option>
+          <option value="小孩">小孩</option>
+        </select>
+
+        <button type="submit">
+          REGISTER
+        </button>
+
+      </form>
+
+      <div id="registerResult"></div>
+    </section>
+
+  </main>
+
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav id="bottomNav">
+
+    <button data-page="home">
+      🏠
+      <span>Home</span>
+    </button>
+
+    <button data-page="manual">
+      ⌨️
+      <span>Manual</span>
+    </button>
+
+    <button id="scanNav"
+      data-page="scan"
+      class="scan-nav">
+
+      <div class="scan-circle">
+        <div class="scan-icon">📷</div>
+        <div class="scan-text">SCAN</div>
+      </div>
+
+    </button>
+
+    <button data-page="search">
+      🔍
+      <span>Search</span>
+    </button>
+
+    <button data-page="register" id="registerNav">
+      📝
+      <span>Register</span>
+    </button>
+
+  </nav>
+
+</section>
+
+
+<script src="app.js"></script>
+
+</body>
+</html>
