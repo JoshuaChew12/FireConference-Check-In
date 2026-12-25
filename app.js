@@ -371,12 +371,10 @@ async function stopScanner(){
 
   try{
     await scanner.stop();
-    scanner.clear();
+    scannerRunning=false;
   }catch(err){
     console.error("Stop scanner:",err);
   }
-
-  scannerRunning=false;
 }
 
 $("startScanBtn").addEventListener("click",()=>{
@@ -492,7 +490,7 @@ async function registerMember(e){
 
   if(currentRole!=="ADMIN")return;
 
-  const btn=registerForm.querySelector('[type="submit"]');
+  const btn=$("registerBtn");
   btn.disabled=true;
 
   $("registerResult").textContent="Registering...";
@@ -517,6 +515,7 @@ async function registerMember(e){
     loadDashboard();
 
   }catch(err){
+    $("registerResult").hidden=false;
     $("registerResult").textContent=err.message;
   }finally{
     btn.disabled=false;
@@ -525,6 +524,7 @@ async function registerMember(e){
 
 function showRegistrationSuccess(r){
   const box=$("registerResult");
+  box.hidden=false;
   box.replaceChildren();
 
   const title=document.createElement("h3");
