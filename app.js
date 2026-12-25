@@ -1,42 +1,39 @@
 
-/*** FC EVENT CHECK-IN ***/
+/*** FC EVENT CHECK-IN APP ***/
 
+// 1. CONFIG
 const API_URL="https://script.google.com/macros/s/AKfycbyYlxspcevkiuopqBiU6nO0dAFM_xxXEp0PYSFVUFk6gLL6C2VXVsguF-tXEVxA53jstA/exec";
-let token=sessionStorage.getItem("FC_TOKEN")||"";
+const DRAFT_KEY="FC_REGISTER_DRAFT";
+const TOKEN_KEY="FC_TOKEN";
+
+let token=sessionStorage.getItem(TOKEN_KEY)||"";
 let currentRole="";
+let currentPage="home";
+let scanner=null;
+let scannerRunning=false;
+let checking=false;
+let resultTimer=null;
+let idleTimer=null;
 
 const $=id=>document.getElementById(id);
 
+// 2. API
 async function api(action,data={}){
-  const res=await fetch(API_URL,{
+  const response=await fetch(API_URL,{
     method:"POST",
     headers:{"Content-Type":"text/plain;charset=utf-8"},
     body:JSON.stringify({action,...data})
   });
-  return res.json();
+
+  return response.json();
 }
 
-function showPage(page){
-  if(page==="register"&&currentRole!=="ADMIN")return;
-  document.querySelectorAll(".content-page").forEach(p=>p.hidden=true);
-  $(page+"Page").hidden=false;
-  document.querySelectorAll("#bottomNav button").forEach(b=>{
-    b.classList.toggle("active",b.dataset.page===page);
-  });
-  if(page==="home")loadDashboard();
-}
-
-function enterApp(user){
-  currentRole=String(user.role||"").toUpperCase();
-  $("loginPage").hidden=true;
-  $("appPage").hidden=false;
-  $("userInfo").textContent=user.name||user.username||"";
-  $("registerNav").hidden=currentRole!=="ADMIN";
-  showPage("home");
-}
+// 3. LOGIN
+$("loginForm").addEventListener("submit",login);
 
 async function login(e){
   e.preventDefault();
+
   const btn=$("loginBtn");
   btn.disabled=true;
   $("loginMessage").textContent="Logging in...";
@@ -46,11 +43,14 @@ async function login(e){
       username:$("username").value.trim(),
       password:$("password").value
     });
-    if(!r.success)throw Error(r.message||"Login failed");
+
+    if(!r.success)throw Error(r.message||"LOGIN FAILED");
 
     token=r.data.token;
-    sessionStorage.setItem("FC_TOKEN",token);
+    sessionStorage.setItem(TOKEN_KEY,token);
+
     enterApp(r.data);
+
   }catch(err){
     $("loginMessage").textContent=err.message;
   }finally{
@@ -58,47 +58,501 @@ async function login(e){
   }
 }
 
+// 4. SESSION
 async function verifyLogin(){
-  if(!token)return;
+  if(!token)return showLogin();
+
   try{
     const r=await api("verifysession",{token});
-    if(r.success)enterApp(r);
-    else logout();
+
+    if(!r.success){
+      logout(false);
+      return;
+    }
+
+    enterApp(r);
+
   }catch(err){
-    $("loginMessage").textContent="Connection failed. Please login again.";
+    showLogin();
   }
 }
 
-function logout(){
-  token="";
-  currentRole="";
-  sessionStorage.removeItem("FC_TOKEN");
-  $("appPage").hidden=true;
-  $("loginPage").hidden=false;
-  $("loginForm").reset();
-  $("loginMessage").textContent="";
+function enterApp(user){
+  currentRole=String(user.role||"").toUpperCase();
+
+  $("loginPage").hidden=true;
+  $("appPage").hidden=false;
+
+  $("userInfo").textContent=
+    (user.name||user.username||"User")+" ("+currentRole+")";
+
+  $("registerNav").hidden=currentRole!=="ADMIN";
+
+  showPage("home");
+  loadDashboard();
+  restoreRegisterDraft();
+  resetIdleTimer();
 }
 
+function showLogin(){
+  $("loginPage").hidden=false;
+  $("appPage").hidden=true;
+}
+
+function logout(callServer=true){
+  clearTimeout(idleTimer);
+  clearTimeout(resultTimer);
+
+  if(scannerRunning)stopScanner();
+
+  sessionStorage.removeItem(TOKEN_KEY);
+  token="";
+  currentRole="";
+
+  showLogin();
+}
+
+$("logoutBtn").addEventListener("click",()=>logout());
+
+// 5. IDLE SESSION
+function resetIdleTimer(){
+  clearTimeout(idleTimer);
+
+  if(!token)return;
+
+  idleTimer=setTimeout(()=>{
+    alert("Session expired. Please login again.");
+    logout();
+  },600000);
+}
+
+["click","keydown","touchstart","mousemove"].forEach(event=>{
+  document.addEventListener(event,()=>{
+    if(token)resetIdleTimer();
+  },{passive:true});
+});
+
+// 6. PAGE NAVIGATION
+document.querySelectorAll("#bottomNav [data-page]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    showPage(btn.dataset.page);
+  });
+});
+
+function showPage(page){
+  if(page==="register"&&currentRole!=="ADMIN")return;
+
+  if(currentPage==="scan"&&page!=="scan"){
+    stopScanner();
+  }
+
+  currentPage=page;
+
+  const pages={
+    home:"homePage",
+    manual:"manualPage",
+    scan:"scanPage",
+    search:"searchPage",
+    register:"registerPage"
+  };
+
+  Object.entries(pages).forEach(([key,id])=>{
+    $(id).hidden=key!==page;
+  });
+
+  document.querySelectorAll("#bottomNav [data-page]")
+    .forEach(btn=>{
+      btn.classList.toggle("active",btn.dataset.page===page);
+    });
+
+  if(page==="home")loadDashboard();
+
+  if(page==="manual"){
+    setTimeout(()=>$("manualMemberId").focus(),100);
+  }
+
+  if(page==="scan")startScanner();
+}
+
+// 7. DASHBOARD
 async function loadDashboard(){
   try{
     const r=await api("dashboard",{token});
-    if(!r.success)throw Error(r.message||"Dashboard failed");
-    const d=r.data;
+
+    if(!r.success){
+      if(r.message==="INVALID SESSION"||
+         r.message==="SESSION EXPIRED")logout();
+      return;
+    }
+
+    const d=r.data||{};
+
     $("totalMembers").textContent=d.totalMembers??0;
     $("totalCheckedIn").textContent=d.totalCheckedIn??0;
     $("totalNotCheckedIn").textContent=d.totalNotCheckedIn??0;
-    $("checkinPercentage").textContent=(d.checkInPercentage??0)+"%";
+
+    $("checkinPercentage").textContent=
+      Number(d.checkInPercentage||0).toFixed(2)+"%";
+
   }catch(err){
-    console.error(err);
+    console.error("Dashboard:",err);
   }
 }
 
-$("loginForm").addEventListener("submit",login);
-$("logoutBtn").addEventListener("click",logout);
+// 8. SHARED CHECK-IN RESULT
+function showChecking(){
+  clearTimeout(resultTimer);
 
-$("bottomNav").addEventListener("click",e=>{
-  const btn=e.target.closest("button[data-page]");
-  if(btn)showPage(btn.dataset.page);
+  checking=true;
+
+  const box=document.querySelector(".checkin-result-box");
+
+  box.className="checkin-result-box";
+  $("checkinOverlay").hidden=false;
+
+  $("checkinIcon").textContent="⏳";
+  $("checkinTitle").textContent="Checking...";
+  $("checkinMessage").textContent="Checking participant...";
+  $("checkinDetails").hidden=true;
+}
+
+function showCheckinResult(r){
+  checking=false;
+
+  const box=document.querySelector(".checkin-result-box");
+  const duplicate=!r.success&&
+    String(r.message||"").toUpperCase().includes("ALREADY CHECKED-IN");
+
+  box.className="checkin-result-box "+
+    (r.success?"success":duplicate?"duplicate":"error");
+
+  $("checkinIcon").textContent=
+    r.success?"✓":duplicate?"!":"✕";
+
+  $("checkinTitle").textContent=
+    r.success?"Check-in Successful":
+    duplicate?"Already Checked In":
+    "Check-in Failed";
+
+  $("checkinMessage").textContent=
+    r.success?"Participant checked in successfully.":
+    duplicate?"This participant has already checked in.":
+    r.message||"Please try again.";
+
+  const hasDetails=!!r.memberId;
+
+  $("checkinDetails").hidden=!hasDetails;
+
+  if(hasDetails){
+    $("resultMemberID").textContent=r.memberId||"-";
+    $("resultChineseName").textContent=r.chineseName||"-";
+    $("resultEnglishName").textContent=r.englishName||"-";
+    $("resultChurch").textContent=r.church||"-";
+    $("resultType").textContent=r.type||"-";
+    $("resultTime").textContent=formatTime(r.checkInTime);
+  }
+
+  if(r.success)loadDashboard();
+
+  clearTimeout(resultTimer);
+  resultTimer=setTimeout(closeCheckinResult,8000);
+}
+
+function formatTime(value){
+  if(!value)return "-";
+
+  const date=new Date(value);
+
+  return Number.isNaN(date.getTime())
+    ?String(value)
+    :date.toLocaleString();
+}
+
+function closeCheckinResult(){
+  if(checking)return;
+
+  clearTimeout(resultTimer);
+  $("checkinOverlay").hidden=true;
+
+  if(currentPage==="manual"){
+    $("manualMemberId").value="";
+    setTimeout(()=>$("manualMemberId").focus(),100);
+  }
+
+  if(currentPage==="scan"){
+    startScanner();
+  }
+}
+
+// 9. CHECK-IN REQUEST
+async function performCheckin(memberId,method){
+  if(checking)return;
+
+  const id=String(memberId||"").trim().toUpperCase();
+
+  if(!id){
+    if(method==="MANUAL")$("manualMemberId").focus();
+    return;
+  }
+
+  showChecking();
+
+  if(method==="QR")stopScanner();
+
+  try{
+    const action=method==="QR"?"qrcheckin":"manualcheckin";
+
+    const r=await api(action,{
+      memberId:id,
+      token
+    });
+
+    showCheckinResult(r);
+
+  }catch(err){
+    showCheckinResult({
+      success:false,
+      message:"NETWORK ERROR. PLEASE TRY AGAIN."
+    });
+  }
+}
+
+// 10. MANUAL CHECK-IN
+$("manualMemberId").addEventListener("input",e=>{
+  e.target.value=e.target.value.toUpperCase();
 });
 
-document.addEventListener("DOMContentLoaded",verifyLogin);
+$("manualMemberId").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){
+    e.preventDefault();
+    performCheckin(e.target.value,"MANUAL");
+  }
+});
+
+$("manualCheckinBtn").addEventListener("click",()=>{
+  performCheckin($("manualMemberId").value,"MANUAL");
+});
+
+// 11. QR SCANNER
+async function startScanner(){
+  if(currentPage!=="scan"||scannerRunning||checking)return;
+
+  if(typeof Html5Qrcode==="undefined"){
+    $("qrReader").textContent="QR scanner library unavailable.";
+    return;
+  }
+
+  try{
+    if(!scanner)scanner=new Html5Qrcode("qrReader");
+
+    await scanner.start(
+      {facingMode:"environment"},
+      {fps:10,qrbox:250},
+      decodedText=>{
+        if(checking)return;
+
+        stopScanner();
+        performCheckin(decodedText,"QR");
+      },
+      ()=>{}
+    );
+
+    scannerRunning=true;
+
+  }catch(err){
+    $("qrReader").textContent=
+      "Unable to start camera. Please allow camera permission.";
+    console.error("Scanner:",err);
+  }
+}
+
+async function stopScanner(){
+  if(!scanner||!scannerRunning)return;
+
+  try{
+    await scanner.stop();
+    scanner.clear();
+  }catch(err){
+    console.error("Stop scanner:",err);
+  }
+
+  scannerRunning=false;
+}
+
+$("startScanBtn").addEventListener("click",()=>{
+  startScanner();
+});
+
+// 12. SEARCH MEMBER
+$("searchBtn").addEventListener("click",searchMembers);
+
+$("searchKeyword").addEventListener("keydown",e=>{
+  if(e.key==="Enter")searchMembers();
+});
+
+async function searchMembers(){
+  const keyword=$("searchKeyword").value.trim();
+  const result=$("searchResults");
+
+  if(!keyword){
+    result.textContent="Please enter a search keyword.";
+    return;
+  }
+
+  result.textContent="Searching...";
+
+  try{
+    const r=await api("searchparticipant",{
+      keyword,
+      token
+    });
+
+    if(!r.success)throw Error(r.message||"SEARCH FAILED");
+
+    renderSearchResults(r.data||[]);
+
+  }catch(err){
+    result.textContent=err.message;
+  }
+}
+
+function renderSearchResults(data){
+  const container=$("searchResults");
+  container.replaceChildren();
+
+  if(!data.length){
+    container.textContent="No members found.";
+    return;
+  }
+
+  data.forEach(member=>{
+    const card=document.createElement("div");
+    card.className="search-result-card";
+
+    [
+      ["Member ID",member.memberId],
+      ["Chinese Name",member.chineseName],
+      ["English Name",member.englishName],
+      ["Email",member.email],
+      ["Phone",member.phone],
+      ["Church",member.church],
+      ["Type",member.type]
+    ].forEach(([label,value])=>{
+      const line=document.createElement("p");
+      const strong=document.createElement("strong");
+      strong.textContent=label+": ";
+      line.append(strong,document.createTextNode(value||"-"));
+      card.appendChild(line);
+    });
+
+    container.appendChild(card);
+  });
+}
+
+// 13. REGISTER FORM DRAFT
+const registerForm=$("registerForm");
+
+registerForm.addEventListener("input",saveRegisterDraft);
+registerForm.addEventListener("change",saveRegisterDraft);
+
+function saveRegisterDraft(){
+  const draft={};
+
+  registerForm.querySelectorAll("input,select,textarea")
+    .forEach(field=>{
+      if(field.id)draft[field.id]=field.value;
+    });
+
+  localStorage.setItem(DRAFT_KEY,JSON.stringify(draft));
+}
+
+function restoreRegisterDraft(){
+  try{
+    const draft=JSON.parse(localStorage.getItem(DRAFT_KEY)||"{}");
+
+    Object.entries(draft).forEach(([id,value])=>{
+      const field=$(id);
+      if(field)field.value=value;
+    });
+  }catch(err){
+    localStorage.removeItem(DRAFT_KEY);
+  }
+}
+
+function clearRegisterDraft(){
+  localStorage.removeItem(DRAFT_KEY);
+  registerForm.reset();
+}
+
+// 14. REGISTER MEMBER
+registerForm.addEventListener("submit",registerMember);
+
+async function registerMember(e){
+  e.preventDefault();
+
+  if(currentRole!=="ADMIN")return;
+
+  const btn=registerForm.querySelector('[type="submit"]');
+  btn.disabled=true;
+
+  $("registerResult").textContent="Registering...";
+
+  const member={
+    chineseName:$("regChineseName").value.trim(),
+    englishName:$("regEnglishName").value.trim(),
+    email:$("regEmail").value.trim(),
+    phone:$("regPhone").value.trim(),
+    church:$("regChurch").value.trim(),
+    type:$("regType").value
+  };
+
+  try{
+    const r=await api("register",{member,token});
+
+    if(!r.success)throw Error(r.message||"REGISTRATION FAILED");
+
+    clearRegisterDraft();
+    showRegistrationSuccess(r);
+
+    loadDashboard();
+
+  }catch(err){
+    $("registerResult").textContent=err.message;
+  }finally{
+    btn.disabled=false;
+  }
+}
+
+function showRegistrationSuccess(r){
+  const box=$("registerResult");
+  box.replaceChildren();
+
+  const title=document.createElement("h3");
+  title.textContent="Registration Successful";
+
+  const id=document.createElement("p");
+  id.textContent="Member ID: "+r.memberId;
+
+  const cn=document.createElement("p");
+  cn.textContent="Chinese Name: "+r.chineseName;
+
+  const en=document.createElement("p");
+  en.textContent="English Name: "+r.englishName;
+
+  box.append(title,id,cn,en);
+
+  if(r.whatsappLink){
+    const link=document.createElement("a");
+    link.href=r.whatsappLink;
+    link.target="_blank";
+    link.rel="noopener";
+    link.textContent="Open WhatsApp";
+    link.className="whatsapp-button";
+    box.appendChild(link);
+  }
+}
+
+// 15. START APP
+document.addEventListener("DOMContentLoaded",()=>{
+  verifyLogin();
+});
