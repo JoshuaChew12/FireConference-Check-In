@@ -1,7 +1,7 @@
 
 /*** FC EVENT CHECK-IN ***/
 
-const API_URL="YOUR_GAS_WEB_APP_URL";
+const API_URL="https://script.google.com/macros/s/AKfycbyYlxspcevkiuopqBiU6nO0dAFM_xxXEp0PYSFVUFk6gLL6C2VXVsguF-tXEVxA53jstA/exec";
 let token=sessionStorage.getItem("FC_TOKEN")||"";
 let currentRole="";
 
