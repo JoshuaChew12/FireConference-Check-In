@@ -297,7 +297,7 @@ async function performCheckin(memberId,method){
 
   showChecking();
 
-  if(method==="QR")stopScanner();
+  if(method==="QR")await stopScanner();
 
   try{
     const action=method==="QR"?"qrcheckin":"manualcheckin";
@@ -351,7 +351,6 @@ async function startScanner(){
       decodedText=>{
         if(checking)return;
 
-        stopScanner();
         performCheckin(decodedText,"QR");
       },
       ()=>{}
@@ -493,6 +492,7 @@ async function registerMember(e){
   const btn=$("registerBtn");
   btn.disabled=true;
 
+  $("registerResult").hidden=false;
   $("registerResult").textContent="Registering...";
 
   const member={
