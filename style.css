@@ -464,6 +464,20 @@ input::placeholder{
   margin-top:20px;
 }
 
+.whatsapp-button{
+  display:block;
+  width:100%;
+  margin-top:14px;
+  padding:13px 18px;
+  border-radius:13px;
+  background:#25D366;
+  color:white;
+  text-align:center;
+  text-decoration:none;
+  font-size:14px;
+  font-weight:800;
+}
+
 /* =========================================
    BOTTOM NAVIGATION
 ========================================= */
@@ -474,7 +488,7 @@ input::placeholder{
   right:0;
   bottom:0;
   z-index:50;
-  height:76px;
+  height:calc(76px + env(safe-area-inset-bottom));
   padding:7px 5px calc(7px + env(safe-area-inset-bottom));
   display:flex;
   align-items:center;
