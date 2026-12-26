@@ -353,6 +353,15 @@ input::placeholder{
   overflow-wrap:anywhere;
 }
 
+/* Dashboard Center */
+.dashboard-card{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+
 /* =========================================
    CONTENT CARD
 ========================================= */
@@ -746,8 +755,8 @@ input::placeholder{
 ========================================= */
 
 #bottomNav .scan-nav{
-  height:76px;
-  margin-top:-31px;
+  height:58px;
+  margin:0;
   overflow:visible;
 }
 
