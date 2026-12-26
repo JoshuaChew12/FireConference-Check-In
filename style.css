@@ -1052,3 +1052,8 @@ select:focus-visible{
     scroll-behavior:auto!important;
   }
 }
+
+body.auth-checking #loginPage,
+body.auth-checking #appPage{
+  visibility:hidden;
+}
