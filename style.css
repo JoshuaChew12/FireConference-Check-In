@@ -121,6 +121,13 @@ input,select{
   color:var(--muted);
 }
 
+.login-logo img{
+  width:180px;
+  max-width:75%;
+  height:auto;
+  object-fit:contain;
+}
+
 /* =========================================
    FORM ELEMENTS
 ========================================= */
