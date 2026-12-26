@@ -791,7 +791,7 @@ input::placeholder{
 }
 
 #bottomNav .scan-circle{
-  transform:translateY(3px);
+  transform:translateY(1px);
 }
 
 /* =========================================
