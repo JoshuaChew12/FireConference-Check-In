@@ -61,12 +61,13 @@ async function login(e){
 
 // 4. SESSION
 async function verifyLogin(){
-  try{
-    if(!token){
-      showLogin();
-      return;
-    }
+  if(!token){
+    showLogin();
+    document.body.classList.remove("auth-checking");
+    return;
+  }
 
+  try{
     const r=await api("verifysession",{token});
 
     if(!r.success){
@@ -94,7 +95,8 @@ function enterApp(user){
 
   $("registerNav").hidden=currentRole!=="ADMIN";
 
-  showPage("home");
+  const savedPage=sessionStorage.getItem("currentPage")||"home";
+  showPage(savedPage);
   loadDashboard();
   restoreRegisterDraft();
   resetIdleTimer();
@@ -119,6 +121,7 @@ function logout(callServer=true){
   sessionStorage.removeItem(TOKEN_KEY);
   token="";
   currentRole="";
+  sessionStorage.removeItem("currentPage");
 
   // Clear login fields
   $("username").value="";
@@ -192,6 +195,7 @@ function showPage(page){
   }
 
   currentPage=page;
+  sessionStorage.setItem("currentPage",page);
 
   const pages={
     home:"homePage",
