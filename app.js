@@ -418,30 +418,95 @@ function renderSearchResults(data){
   container.replaceChildren();
 
   if(!data.length){
-    container.textContent="No members found.";
+    container.innerHTML=`
+      <div class="result-empty">
+        <div class="empty-icon">🔍</div>
+        <h3>No Members Found</h3>
+        <p>Please try another keyword.</p>
+      </div>`;
     return;
   }
 
   data.forEach(member=>{
+    const id=String(member.memberId||"");
+
     const card=document.createElement("div");
-    card.className="search-result-card";
+    card.className="member-card";
+
+    const header=document.createElement("div");
+    header.className="member-card-header";
+    header.innerHTML=`
+      <h3></h3>
+      <p></p>`;
+    header.children[0].textContent=member.chineseName||"-";
+    header.children[1].textContent=member.englishName||"-";
+
+    const info=document.createElement("div");
+    info.className="member-info";
 
     [
-      ["Member ID",member.memberId],
-      ["Chinese Name",member.chineseName],
-      ["English Name",member.englishName],
-      ["Email",member.email],
-      ["Phone",member.phone],
       ["Church",member.church],
-      ["Type",member.type]
+      ["Type",member.type],
+      ["Email",member.email],
+      ["Phone",member.phone]
     ].forEach(([label,value])=>{
-      const line=document.createElement("p");
+      const row=document.createElement("div");
+      row.className="member-info-row";
+
+      const span=document.createElement("span");
+      span.textContent=label;
+
       const strong=document.createElement("strong");
-      strong.textContent=label+": ";
-      line.append(strong,document.createTextNode(value||"-"));
-      card.appendChild(line);
+      strong.textContent=value||"-";
+
+      row.append(span,strong);
+      info.appendChild(row);
     });
 
+    const idBox=document.createElement("div");
+    idBox.className="member-id-box";
+
+    const idText=document.createElement("strong");
+    idText.textContent=id||"-";
+
+    const copy=document.createElement("button");
+    copy.type="button";
+    copy.className="copy-member-id";
+    copy.textContent="📋";
+    copy.onclick=()=>copyMemberID(id);
+
+    idBox.append(idText,copy);
+
+    const qrBox=document.createElement("div");
+    qrBox.className="member-qr-section";
+
+    if(member.qrCode){
+      const img=document.createElement("img");
+      img.src=member.qrCode;
+      img.alt="Member QR Code";
+      qrBox.appendChild(img);
+    }
+
+    const caption=document.createElement("span");
+    caption.textContent="MEMBER QR CODE";
+
+    qrBox.appendChild(caption);
+
+    const actions=document.createElement("div");
+    actions.className="member-actions";
+
+    if(member.whatsappLink){
+      const wa=document.createElement("a");
+      wa.className="member-wa-button";
+      wa.href=member.whatsappLink;
+      wa.target="_blank";
+      wa.rel="noopener";
+      wa.textContent="💬 Open WhatsApp";
+
+      actions.appendChild(wa);
+    }
+
+    card.append(header,info,idBox,qrBox,actions);
     container.appendChild(card);
   });
 }
@@ -527,29 +592,69 @@ function showRegistrationSuccess(r){
   box.hidden=false;
   box.replaceChildren();
 
-  const title=document.createElement("h3");
-  title.textContent="Registration Successful";
+  const card=document.createElement("div");
+  card.className="member-card";
 
-  const id=document.createElement("p");
-  id.textContent="Member ID: "+r.memberId;
+  const success=document.createElement("div");
+  success.className="result-success";
+  success.textContent="✓ Registration Successful";
 
-  const cn=document.createElement("p");
-  cn.textContent="Chinese Name: "+r.chineseName;
+  const header=document.createElement("div");
+  header.className="member-card-header";
+
+  const h3=document.createElement("h3");
+  h3.textContent=r.chineseName||"-";
 
   const en=document.createElement("p");
-  en.textContent="English Name: "+r.englishName;
+  en.textContent=r.englishName||"-";
 
-  box.append(title,id,cn,en);
+  header.append(h3,en);
+
+  const idBox=document.createElement("div");
+  idBox.className="member-id-box";
+
+  const id=document.createElement("strong");
+  id.textContent=r.memberId||"-";
+
+  const copy=document.createElement("button");
+  copy.type="button";
+  copy.className="copy-member-id";
+  copy.textContent="📋";
+  copy.onclick=()=>copyMemberID(r.memberId);
+
+  idBox.append(id,copy);
+
+  const qrBox=document.createElement("div");
+  qrBox.className="member-qr-section";
+
+  if(r.qrCode){
+    const img=document.createElement("img");
+    img.src=r.qrCode;
+    img.alt="Member QR Code";
+    qrBox.appendChild(img);
+  }
+
+  const caption=document.createElement("span");
+  caption.textContent="MEMBER QR CODE";
+
+  qrBox.appendChild(caption);
+
+  const actions=document.createElement("div");
+  actions.className="member-actions";
 
   if(r.whatsappLink){
-    const link=document.createElement("a");
-    link.href=r.whatsappLink;
-    link.target="_blank";
-    link.rel="noopener";
-    link.textContent="Open WhatsApp";
-    link.className="whatsapp-button";
-    box.appendChild(link);
+    const wa=document.createElement("a");
+    wa.className="member-wa-button";
+    wa.href=r.whatsappLink;
+    wa.target="_blank";
+    wa.rel="noopener";
+    wa.textContent="💬 Open WhatsApp";
+
+    actions.appendChild(wa);
   }
+
+  card.append(success,header,idBox,qrBox,actions);
+  box.appendChild(card);
 }
 
 // 15. START APP
