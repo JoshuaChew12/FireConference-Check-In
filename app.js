@@ -100,15 +100,54 @@ function showLogin(){
 }
 
 function logout(callServer=true){
+  // Stop timers
   clearTimeout(idleTimer);
   clearTimeout(resultTimer);
+  clearTimeout(window.searchTimer);
+  clearTimeout(window.copyToastTimer);
 
+  // Stop QR scanner
   if(scannerRunning)stopScanner();
 
+  // Clear session
   sessionStorage.removeItem(TOKEN_KEY);
   token="";
   currentRole="";
 
+  // Clear login fields
+  $("username").value="";
+  $("password").value="";
+  $("loginMessage").textContent="";
+
+  // Clear search
+  if($("searchKeyword"))$("searchKeyword").value="";
+  if($("searchInput"))$("searchInput").value="";
+  if($("searchResults"))$("searchResults").replaceChildren();
+
+  // Clear search data
+  window.searchData=null;
+  window.searchTimer=null;
+
+  // Clear register result
+  if($("registerResult")){
+    $("registerResult").replaceChildren();
+    $("registerResult").hidden=true;
+  }
+
+  // Clear user information
+  $("userInfo").textContent="";
+
+  // Hide overlays and modals
+  $("checkinOverlay")?.classList.add("hidden");
+  $("qrModal")?.classList.add("hidden");
+  $("pdfModal")?.classList.add("hidden");
+
+  if($("pdfFrame"))$("pdfFrame").src="";
+
+  // Reset copy toast
+  $("copyToast")?.classList.remove("show");
+
+  // Return to login
   showLogin();
 }
 
@@ -610,6 +649,28 @@ function showRegistrationSuccess(r){
 
   header.append(h3,en);
 
+  const info=document.createElement("div");
+  info.className="member-info";
+
+  [
+    ["Church",r.church],
+    ["Type",r.type],
+    ["Email",r.email],
+    ["Phone",r.phone]
+  ].forEach(([label,value])=>{
+    const row=document.createElement("div");
+    row.className="member-info-row";
+
+    const span=document.createElement("span");
+    span.textContent=label;
+
+    const strong=document.createElement("strong");
+    strong.textContent=value||"-";
+
+    row.append(span,strong);
+    info.appendChild(row);
+  });
+  
   const idBox=document.createElement("div");
   idBox.className="member-id-box";
 
@@ -653,7 +714,7 @@ function showRegistrationSuccess(r){
     actions.appendChild(wa);
   }
 
-  card.append(success,header,idBox,qrBox,actions);
+  card.append(success,header,info,idBox,qrBox,actions);
   box.appendChild(card);
 }
 
