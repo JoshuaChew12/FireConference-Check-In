@@ -656,6 +656,45 @@ input::placeholder{
   border-radius:13px;
 }
 
+/* Small Copy Toast */
+#copyToast{
+  position:fixed;
+  bottom:100px;
+  left:50%;
+  transform:translateX(-50%) translateY(10px);
+  background:#222;
+  color:#fff;
+  padding:8px 16px;
+  border-radius:20px;
+  font-size:13px;
+  opacity:0;
+  pointer-events:none;
+  transition:.25s;
+  z-index:9999;
+}
+
+#copyToast.show{
+  opacity:1;
+  transform:translateX(-50%) translateY(0);
+}
+
+/* QR Enlarged */
+.member-qr-section img{
+  cursor:zoom-in;
+  transition:transform .25s ease;
+}
+
+.member-qr-section img.enlarged{
+  position:relative;
+  z-index:1001;
+  transform:scale(2);
+  cursor:zoom-out;
+  background:#fff;
+  padding:8px;
+  border-radius:12px;
+  box-shadow:0 0 0 100vmax rgba(0,0,0,.65);
+}
+
 /* =========================================
    BOTTOM NAVIGATION
 ========================================= */
