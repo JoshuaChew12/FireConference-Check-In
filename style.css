@@ -445,6 +445,10 @@ input::placeholder{
   margin:0;
 }
 
+#searchPrompt[hidden]{
+  display:none!important;
+}
+
 /* =========================================
    SEARCH RESULTS
 ========================================= */
@@ -756,7 +760,7 @@ input::placeholder{
 
 #bottomNav .scan-nav{
   height:76px;
-  margin-top:-31px;
+  margin-top:0px;
   overflow:visible;
 }
 
@@ -784,6 +788,10 @@ input::placeholder{
   font-size:9px;
   font-weight:900;
   letter-spacing:1px;
+}
+
+#bottomNav .scan-circle{
+  transform:translateY(3px);
 }
 
 /* =========================================
