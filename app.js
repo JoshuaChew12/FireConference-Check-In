@@ -662,7 +662,7 @@ async function copyMemberID(id){
 
   try{
     await navigator.clipboard.writeText(String(id));
-    alert("Member ID copied!");
+    showCopyToast();
   }catch(err){
     const input=document.createElement("textarea");
     input.value=String(id);
@@ -674,9 +674,44 @@ async function copyMemberID(id){
     const copied=document.execCommand("copy");
     input.remove();
 
-    alert(copied?"Member ID copied!":"Copy failed.");
+    if(copied)showCopyToast();
   }
 }
+
+function showCopyToast(){
+  let toast=document.getElementById("copyToast");
+
+  if(!toast){
+    toast=document.createElement("div");
+    toast.id="copyToast";
+    toast.textContent="✓ Copied";
+    document.body.appendChild(toast);
+  }
+
+  toast.classList.add("show");
+
+  clearTimeout(window.copyToastTimer);
+  window.copyToastTimer=setTimeout(()=>{
+    toast.classList.remove("show");
+  },1500);
+}
+
+document.addEventListener("click",e=>{
+  const img=e.target.closest(".member-qr-section img");
+  const enlarged=document.querySelector(".member-qr-section img.enlarged");
+
+  if(img){
+    if(enlarged&&enlarged!==img)
+      enlarged.classList.remove("enlarged");
+
+    img.classList.toggle("enlarged");
+    return;
+  }
+
+  if(enlarged){
+    enlarged.classList.remove("enlarged");
+  }
+});
 
 // 15. START APP
 document.addEventListener("DOMContentLoaded",()=>{
