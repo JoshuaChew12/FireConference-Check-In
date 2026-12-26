@@ -657,6 +657,27 @@ function showRegistrationSuccess(r){
   box.appendChild(card);
 }
 
+async function copyMemberID(id){
+  if(!id)return;
+
+  try{
+    await navigator.clipboard.writeText(String(id));
+    alert("Member ID copied!");
+  }catch(err){
+    const input=document.createElement("textarea");
+    input.value=String(id);
+    input.style.position="fixed";
+    input.style.opacity="0";
+    document.body.appendChild(input);
+    input.select();
+
+    const copied=document.execCommand("copy");
+    input.remove();
+
+    alert(copied?"Member ID copied!":"Copy failed.");
+  }
+}
+
 // 15. START APP
 document.addEventListener("DOMContentLoaded",()=>{
   verifyLogin();
