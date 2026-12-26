@@ -190,6 +190,12 @@ function showPage(page){
     stopScanner();
   }
 
+  if(currentPage==="search"&&page!=="search"){
+    $("searchKeyword").value="";
+    $("searchResults").innerHTML="";
+    $("searchPrompt").hidden=false;
+  }
+
   currentPage=page;
   sessionStorage.setItem("currentPage",page);
 
@@ -437,10 +443,12 @@ async function searchMembers(){
   const result=$("searchResults");
 
   if(!keyword){
-    result.textContent="Please enter a search keyword.";
+    $("searchPrompt").hidden=false;
+    result.innerHTML="";
     return;
   }
 
+  $("searchPrompt").hidden=true;
   result.textContent="Searching...";
 
   try{
@@ -449,12 +457,18 @@ async function searchMembers(){
       token
     });
 
+    if(currentPage!=="search"||
+       $("searchKeyword").value.trim()!==keyword)return;
+
     if(!r.success)throw Error(r.message||"SEARCH FAILED");
 
     renderSearchResults(r.data||[]);
 
   }catch(err){
-    result.textContent=err.message;
+    if(currentPage==="search"&&
+       $("searchKeyword").value.trim()===keyword){
+      result.textContent=err.message;
+    }
   }
 }
 
