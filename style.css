@@ -710,24 +710,19 @@ input::placeholder{
 
 #bottomNav{
   position:fixed;
-  left:0;
-  right:0;
   bottom:0;
-  z-index:50;
-  height:calc(76px + env(safe-area-inset-bottom));
-  padding:7px 5px calc(7px + env(safe-area-inset-bottom));
+  left:0;
+  width:100%;
+  height:76px;
   display:flex;
   align-items:center;
   justify-content:space-around;
-  background:rgba(255,255,255,.94);
-  border-top:1px solid var(--border);
-  box-shadow:0 -5px 22px rgba(80,40,20,.07);
-  backdrop-filter:blur(18px);
+  background:#fff;
+  z-index:100;
 }
 
 #bottomNav button{
-  position:relative;
-  width:20%;
+  flex:1;
   height:58px;
   display:flex;
   flex-direction:column;
@@ -736,18 +731,13 @@ input::placeholder{
   gap:4px;
   border:0;
   background:transparent;
-  color:var(--muted);
-  font-size:10px;
-  font-weight:700;
+  font-size:11px;
 }
 
-#bottomNav button.active{
-  color:var(--primary);
-}
-
-.nav-icon{
-  font-size:21px;
-  line-height:1;
+#bottomNav .nav-icon,
+#bottomNav .scan-icon{
+  font-size:23px;
+  line-height:26px;
 }
 
 /* =========================================
@@ -755,35 +745,44 @@ input::placeholder{
 ========================================= */
 
 #bottomNav .scan-nav{
+  position:relative;
   height:58px;
   margin:0;
   overflow:visible;
 }
 
-.scan-circle{
+#bottomNav .scan-circle{
+  position:relative;
   width:65px;
-  height:65px;
+  height:58px;
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  gap:2px;
-  border:5px solid var(--background);
+  gap:4px;
+  z-index:1;
+}
+
+#bottomNav .scan-circle::before{
+  content:"";
+  position:absolute;
+  width:65px;
+  height:65px;
+  top:-12px;
+  left:50%;
+  transform:translateX(-50%);
   border-radius:50%;
-  color:white;
-  background:linear-gradient(135deg,var(--primary),var(--secondary));
-  box-shadow:0 5px 16px rgba(244,81,30,.3);
+  background:linear-gradient(135deg,#14b8a6,#0f766e);
+  border:4px solid #fff;
+  box-sizing:border-box;
+  box-shadow:0 3px 10px #0003;
+  z-index:-1;
 }
 
-.scan-icon{
-  font-size:23px;
-  line-height:1;
-}
-
-.scan-text{
-  font-size:9px;
-  font-weight:900;
-  letter-spacing:1px;
+#bottomNav .scan-text{
+  font-size:11px;
+  line-height:normal;
+  color:#fff;
 }
 
 /* =========================================
