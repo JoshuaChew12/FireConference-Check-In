@@ -50,7 +50,6 @@ async function login(e){
     sessionStorage.setItem(TOKEN_KEY,token);
 
     enterApp(r.data);
-    document.body.classList.remove("auth-checking");
 
   }catch(err){
     $("loginMessage").textContent=err.message;
@@ -63,7 +62,6 @@ async function login(e){
 async function verifyLogin(){
   if(!token){
     showLogin();
-    document.body.classList.remove("auth-checking");
     return;
   }
 
@@ -79,8 +77,6 @@ async function verifyLogin(){
 
   }catch(err){
     logout(false);
-  }finally{
-    document.body.classList.remove("auth-checking");
   }
 }
 
@@ -97,7 +93,7 @@ function enterApp(user){
 
   const savedPage=sessionStorage.getItem("currentPage")||"home";
   showPage(savedPage);
-  loadDashboard();
+  if(savedPage!=="home")loadDashboard();
   restoreRegisterDraft();
   resetIdleTimer();
 }
@@ -785,6 +781,37 @@ document.addEventListener("click",e=>{
 });
 
 // 15. START APP
-document.addEventListener("DOMContentLoaded",()=>{
-  verifyLogin();
-});
+function prepareStartupView(){
+  if(!token){
+    showLogin();
+    return;
+  }
+
+  // Immediately restore the app instead of showing Login
+  $("loginPage").hidden=true;
+  $("appPage").hidden=false;
+
+  const savedPage=sessionStorage.getItem("currentPage")||"home";
+
+  const pages={
+    home:"homePage",
+    manual:"manualPage",
+    scan:"scanPage",
+    search:"searchPage",
+    register:"registerPage"
+  };
+
+  currentPage=savedPage;
+
+  Object.entries(pages).forEach(([key,id])=>{
+    $(id).hidden=key!==savedPage;
+  });
+
+  document.querySelectorAll("#bottomNav [data-page]")
+    .forEach(btn=>{
+      btn.classList.toggle("active",btn.dataset.page===savedPage);
+    });
+}
+
+prepareStartupView();
+verifyLogin();
