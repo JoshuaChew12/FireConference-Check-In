@@ -50,6 +50,7 @@ async function login(e){
     sessionStorage.setItem(TOKEN_KEY,token);
 
     enterApp(r.data);
+    document.body.classList.remove("auth-checking");
 
   }catch(err){
     $("loginMessage").textContent=err.message;
@@ -60,9 +61,12 @@ async function login(e){
 
 // 4. SESSION
 async function verifyLogin(){
-  if(!token)return showLogin();
-
   try{
+    if(!token){
+      showLogin();
+      return;
+    }
+
     const r=await api("verifysession",{token});
 
     if(!r.success){
@@ -73,7 +77,9 @@ async function verifyLogin(){
     enterApp(r);
 
   }catch(err){
-    showLogin();
+    logout(false);
+  }finally{
+    document.body.classList.remove("auth-checking");
   }
 }
 
