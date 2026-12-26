@@ -777,8 +777,8 @@ input::placeholder{
   color:white;
   background:linear-gradient(135deg,var(--primary),var(--secondary));
   box-shadow:
-  0 5px 16px rgba(244,81,30,.3),
-  0 0 18px 6px rgba(244,81,30,.35);
+  0 3px 10px rgba(244,81,30,.3),
+  0 0 14px 5px rgba(244,81,30,.3);
 }
 
 .scan-icon{
@@ -793,7 +793,7 @@ input::placeholder{
 }
 
 #bottomNav .scan-circle{
-  transform:translateY(-2px);
+  transform:translateY(-1px);
 }
 
 /* =========================================
